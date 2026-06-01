@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Próxima Centauri - Simulador Espacial 3D</title>
+    <!-- Google Fonts: Outfit (Futuristic & Headers) and Inter (Clean Body Text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Meta tags para SEO -->
+    <meta name="description" content="Simulación interactiva 3D en tiempo real del sistema solar Próxima Centauri y sus exoplanetas b, c y d. Explora órbitas, fulguraciones solares y datos científicos.">
+    <meta name="keywords" content="Proxima Centauri, 3D, Simulación, Espacio, Exoplanetas, Astrofísica, Habitabilidad, Red Dwarf">
+</head>
+<body>
+    <!-- Pantalla de carga elegante -->
+    <div id="loader-overlay" class="loader-overlay">
+        <div class="loader-content">
+            <div class="cosmic-ring"></div>
+            <h1 class="loader-title">PRÓXIMA CENTAURI</h1>
+            <p class="loader-subtitle">Inicializando Simulación Tridimensional...</p>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <p class="loader-footer">Viaje interestelar a 4.24 años luz</p>
+        </div>
+    </div>
+
+    <!-- Lienzo de renderizado 3D de Three.js -->
+    <canvas id="simulation-canvas"></canvas>
+
+    <!-- Encabezado principal del simulador -->
+    <header class="main-header glass-panel">
+        <div class="header-brand">
+            <div class="logo-dot pulse"></div>
+            <div>
+                <h1>PRÓXIMA CENTAURI</h1>
+                <p class="subtitle">SISTEMA EXOPLANETARIO A 4.24 AL</p>
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <!-- Botón de Sonido Procedural -->
+            <button id="sound-toggle-btn" class="icon-btn glass-btn" aria-label="Alternar Sonido" title="Activar/Desactivar Sonido Cósmico">
+                <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20">
+                    <path fill="currentColor" d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18.01,19.86 21,16.28 21,12C21,7.72 18.01,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.77 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>
+                </svg>
+                <svg class="icon-sound-off hidden" viewBox="0 0 24 24" width="20" height="20">
+                    <path fill="currentColor" d="M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.5C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.44 16.63,19.79 17.7,18.9L20.73,21.93L22,20.66L4.27,3M14,3.23V5.29C14.93,5.57 15.79,6.03 16.55,6.65L15.08,8.12C14.75,7.85 14.39,7.63 14,7.47V11.18L19,16.18C19.62,14.93 20,13.5 20,12C20,7.72 17.01,4.14 14,3.23M16.5,12C16.5,11.58 16.42,11.17 16.27,10.79L14,8.5V12H16.5Z"/>
+                </svg>
+            </button>
+            
+            <!-- Botón de Ayuda / Info general -->
+            <button id="info-toggle-btn" class="icon-btn glass-btn" aria-label="Ayuda" title="Mostrar Guía de Controles">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path fill="currentColor" d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Modal de Guía de Controles -->
+    <div id="controls-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel animated-scale-up">
+            <button id="close-modal-btn" class="close-btn">&times;</button>
+            <h2>Exploración Interestelar</h2>
+            <p class="modal-desc">Bienvenido al simulador 3D de Próxima Centauri. Utiliza los siguientes controles para navegar por el sistema estelar más cercano a la Tierra.</p>
+            
+            <div class="control-grid">
+                <div class="control-item">
+                    <div class="control-icon">🖱️</div>
+                    <div class="control-text">
+                        <h3>Rotar Vista</h3>
+                        <p>Haz clic izquierdo y arrastra para orbitar la cámara alrededor del sistema.</p>
+                    </div>
+                </div>
+                <div class="control-item">
+                    <div class="control-icon">🔍</div>
+                    <div class="control-text">
+                        <h3>Hacer Zoom</h3>
+                        <p>Usa la rueda del ratón (o desliza dos dedos) para acercarte o alejarte.</p>
+                    </div>
+                </div>
+                <div class="control-item">
+                    <div class="control-icon">🖐️</div>
+                    <div class="control-text">
+                        <h3>Desplazar (Pan)</h3>
+                        <p>Haz clic derecho y arrastra (o presiona Shift + clic izquierdo) para desplazar el foco.</p>
+                    </div>
+                </div>
+                <div class="control-item">
+                    <div class="control-icon">💫</div>
+                    <div class="control-text">
+                        <h3>Auto-Rotación</h3>
+                        <p>Activa el modo de cámara cinemática para un recorrido de órbita automático.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="understand-btn" class="action-btn">Comenzar Viaje</button>
+        </div>
+    </div>
+
+    <!-- Panel de Información del Objeto Seleccionado (Sidebar Izquierda) -->
+    <section id="info-panel" class="info-sidebar glass-panel hidden">
+        <div class="sidebar-header">
+            <span class="object-badge" id="obj-type">ENANA ROJA</span>
+            <button id="close-sidebar-btn" class="close-btn">&times;</button>
+        </div>
+
+        <h2 id="obj-name" class="object-title">Próxima Centauri</h2>
+        <p id="obj-tagline" class="object-tagline">La estrella vecina más cercana al Sol</p>
+
+        <!-- Divisor decorativo brillante -->
+        <div class="glowing-divider"></div>
+
+        <div class="sidebar-scroll-container">
+            <p id="obj-description" class="object-description">
+                Próxima Centauri es una enana roja de baja masa situada en la constelación de Centaurus. Orbitando a una distancia aproximada de 15,000 UA del sistema binario Alpha Centauri A & B, alberga tres planetas descubiertos y destaca por su intensa actividad magnética y constantes erupciones estelares.
+            </p>
+
+            <div class="data-group-title">Métricas de Simulación</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label" id="label-stat-1">Masa</span>
+                    <span class="stat-value" id="val-stat-1">0.122 M<sub>☉</sub></span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label" id="label-stat-2">Radio</span>
+                    <span class="stat-value" id="val-stat-2">0.154 R<sub>☉</sub></span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label" id="label-stat-3">Temp. Superficie</span>
+                    <span class="stat-value" id="val-stat-3">3,042 K</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label" id="label-stat-4">Período Rotación</span>
+                    <span class="stat-value" id="val-stat-4">83 días</span>
+                </div>
+            </div>
+
+            <div class="data-group-title">Datos Orbitales</div>
+            <table class="orbital-table">
+                <tr id="row-semi-major-axis">
+                    <td>Semieje Mayor</td>
+                    <td id="val-semi-major">-</td>
+                </tr>
+                <tr id="row-orbital-period">
+                    <td>Período Orbital</td>
+                    <td id="val-orbital-period">-</td>
+                </tr>
+                <tr id="row-eccentricity">
+                    <td>Excentricidad</td>
+                    <td id="val-eccentricity">-</td>
+                </tr>
+                <tr id="row-habitability">
+                    <td>Habitabilidad</td>
+                    <td id="val-habitability" class="text-glow-green">-</td>
+                </tr>
+            </table>
+
+            <div class="fact-box glass-panel">
+                <div class="fact-icon">💡</div>
+                <div class="fact-text">
+                    <strong id="fact-title">¿Sabías qué?</strong>
+                    <p id="fact-desc">Debido a su naturaleza de enana roja fría y densa, Próxima Centauri tiene suficiente hidrógeno para seguir brillando durante unos 4 billones de años adicionales, aproximadamente 300 veces la edad actual del Universo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Panel de Control del Simulador (Sidebar Derecha) -->
+    <section class="control-sidebar glass-panel">
+        <h2 class="section-title">Parámetros del Sistema</h2>
+        <div class="glowing-divider"></div>
+
+        <div class="control-section">
+            <label class="control-label">Velocidad del Tiempo</label>
+            <div class="time-controls">
+                <button id="time-pause" class="time-btn glass-btn" title="Pausar">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M14,19H18V5H14M6,19H10V5H6V19Z"/></svg>
+                </button>
+                <button id="time-1x" class="time-btn glass-btn active" title="Velocidad Normal">1x</button>
+                <button id="time-10x" class="time-btn glass-btn" title="Velocidad Rápida">10x</button>
+                <button id="time-100x" class="time-btn glass-btn" title="Velocidad de Simulación Máxima">100x</button>
+            </div>
+            <div class="time-display" id="simulation-time-display">Día de Simulación: 0.0</div>
+        </div>
+
+        <div class="control-section">
+            <label class="control-label">Filtros Visuales</label>
+            <div class="toggle-group">
+                <div class="toggle-item">
+                    <span>Mostrar Órbitas</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-orbits" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Rejilla Cósmica</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-grid">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>Efecto Corona Estelar</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-glow" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-section">
+            <label class="control-label">Cámara de Observación</label>
+            <div class="select-wrapper">
+                <select id="camera-mode-select" class="glass-select">
+                    <option value="free">Cámara Libre / Interactiva</option>
+                    <option value="cinematic">Recorrido Cinemático (Auto-Rotación)</option>
+                    <option value="orbit">Seguimiento Dinámico</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-section">
+            <button id="flare-btn" class="action-btn flare-action-btn">
+                <span class="btn-shine"></span>
+                <span class="btn-text">💥 Desatar Tormenta Solar (Flare)</span>
+            </button>
+            <p class="control-hint">Simula una potente erupción estelar de plasma magnético.</p>
+        </div>
+    </section>
+
+    <!-- Navegación Inferior (Objetos del Sistema) -->
+    <nav class="navigation-dock glass-panel">
+        <div class="dock-container">
+            <button class="dock-item active" data-target="proxima-star" id="nav-star">
+                <div class="dock-thumb star-thumb"></div>
+                <div class="dock-label">
+                    <span class="dock-title">Próxima Centauri</span>
+                    <span class="dock-sub">Enana Roja M6Ve</span>
+                </div>
+            </button>
+            <button class="dock-item" data-target="proxima-d" id="nav-d">
+                <div class="dock-thumb d-thumb"></div>
+                <div class="dock-label">
+                    <span class="dock-title">Próxima d</span>
+                    <span class="dock-sub">Sub-Tierra (Muy Caliente)</span>
+                </div>
+            </button>
+            <button class="dock-item" data-target="proxima-b" id="nav-b">
+                <div class="dock-thumb b-thumb"></div>
+                <div class="dock-label">
+                    <span class="dock-title">Próxima b</span>
+                    <span class="dock-sub">Análogo Terrestre (Z.H.)</span>
+                </div>
+            </button>
+            <button class="dock-item" data-target="proxima-c" id="nav-c">
+                <div class="dock-thumb c-thumb"></div>
+                <div class="dock-label">
+                    <span class="dock-title">Próxima c</span>
+                    <span class="dock-sub">Súper-Tierra Gélida</span>
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Alerta Flotante para notificaciones -->
+    <div id="toast" class="toast hidden">Tormenta Solar Desatada en Próxima Centauri!</div>
+
+    <!-- Scripts de Three.js y OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Script de la aplicación -->
+    <script src="app.js"></script>
+</body>
+</html>
